@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NivelaCamper BLE</title>
+  <meta name="theme-color" content="#0b0f17" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%23131a26' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M26 74 L26 48 Q26 42 33 42 L74 42 Q79 42 82 47 L96 60 Q100 63 100 68 L100 74 Z' fill='%23f8fafc'/%3E%3Cpath d='M27 65 L99 65' stroke='%23f59e0b' stroke-width='4'/%3E%3Ccircle cx='42' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='85' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='64' cy='25' r='6' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%23131a26' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M26 74 L26 48 Q26 42 33 42 L74 42 Q79 42 82 47 L96 60 Q100 63 100 68 L100 74 Z' fill='%23f8fafc'/%3E%3Cpath d='M27 65 L99 65' stroke='%23f59e0b' stroke-width='4'/%3E%3Ccircle cx='42' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='85' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='64' cy='25' r='6' fill='%2322c55e'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --ok: #22c55e;
+      --warn: #f59e0b;
+      --err: #ef4444;
+      --accent: #38bdf8;
+    }
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+    .app {
+      width: 100%;
+      max-width: 420px;
+      background: var(--card);
+      border-radius: 20px;
+      padding: 22px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 1.45rem;
+      text-align: center;
+    }
+    .status {
+      text-align: center;
+      font-size: 0.92rem;
+      color: var(--muted);
+      margin-bottom: 18px;
+      font-weight: 600;
+    }
+    .status.ok { color: var(--ok); }
+    .status.err { color: var(--err); }
+
+    .level-box {
+      position: relative;
+      width: 220px;
+      height: 220px;
+      margin: 0 auto 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle, #0b1220 0%, #162033 100%);
+      border: 3px solid #334155;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+    .ring-inner {
+      width: 72px;
+      height: 72px;
+      border-radius: 50%;
+      border: 2px dashed rgba(56, 189, 248, 0.5);
+    }
+    .cross-h, .cross-v {
+      position: absolute;
+      background: rgba(148, 163, 184, 0.25);
+    }
+    .cross-h { width: 100%; height: 1px; }
+    .cross-v { height: 100%; width: 1px; }
+    .bubble {
+      position: absolute;
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      background: var(--ok);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
+      transform: translate(0px, 0px);
+      transition: transform 0.08s linear, background 0.2s;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .metric {
+      background: #0f172a;
+      border-radius: 12px;
+      padding: 12px 8px;
+      text-align: center;
+      border: 1px solid #334155;
+    }
+    .metric span {
+      display: block;
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    .metric strong {
+      font-size: 1.25rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 14px 12px;
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s, transform 0.05s;
+    }
+    button:active { transform: scale(0.98); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    #btnConnect {
+      background: var(--accent);
+      color: #082f49;
+    }
+    #btnConnect.connected {
+      background: var(--err);
+      color: #fff;
+    }
+    #btnTare {
+      background: var(--warn);
+      color: #451a03;
+    }
+    .log {
+      margin-top: 14px;
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+      word-break: break-word;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <h1>NivelaCamper BLE</h1>
+    <div id="status" class="status">Desconectado</div>
+
+    <div class="level-box">
+      <div class="cross-h"></div>
+      <div class="cross-v"></div>
+      <div class="ring-inner"></div>
+      <div id="bubble" class="bubble"></div>
+    </div>
+
+    <div class="grid">
+      <div class="metric">
+        <span>Lateral (Roll)</span>
+        <strong id="valRoll">0.00°</strong>
+      </div>
+      <div class="metric">
+        <span>Frontal (Pitch)</span>
+        <strong id="valPitch">0.00°</strong>
+      </div>
+      <div class="metric">
+        <span>Rumbo (Yaw)</span>
+        <strong id="valYaw">0.00°</strong>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button id="btnConnect">Conectar ESP32</button>
+      <button id="btnTare" disabled>TARA (Cero)</button>
+    </div>
+
+    <div id="log" class="log">Listo para escanear dispositivo BLE "ESP32"</div>
+  </div>
+
+  <script>
+    const SERVICE_UUID      = '4fafc201-1fb5-459e-8fcc-c5c9c331914b';
+    const DATA_CHAR_UUID    = 'beb5483e-36e1-4688-b7f5-ea07361b26a8';
+    const COMMAND_CHAR_UUID = 'cba1d466-344c-4be3-ab3f-189f80dd7518';
+
+    let bleDevice = null;
+    let dataChar = null;
+    let cmdChar = null;
+
+    const statusEl  = document.getElementById('status');
+    const logEl     = document.getElementById('log');
+    const btnConn   = document.getElementById('btnConnect');
+    const btnTare   = document.getElementById('btnTare');
+    const valRoll   = document.getElementById('valRoll');
+    const valPitch  = document.getElementById('valPitch');
+    const valYaw    = document.getElementById('valYaw');
+    const bubbleEl  = document.getElementById('bubble');
+
+    function setStatus(text, type = '') {
+      statusEl.textContent = text;
+      statusEl.className = 'status ' + type;
+    }
+
+    function updateUI(roll, pitch, yaw) {
+      valRoll.textContent  = `${roll.toFixed(2)}°`;
+      valPitch.textContent = `${pitch.toFixed(2)}°`;
+      valYaw.textContent   = `${yaw.toFixed(2)}°`;
+
+      const maxDeg = 10;
+      const maxPx = 85;
+      const dx = Math.max(-maxPx, Math.min(maxPx, (roll / maxDeg) * maxPx));
+      const dy = Math.max(-maxPx, Math.min(maxPx, (pitch / maxDeg) * maxPx));
+      bubbleEl.style.transform = `translate(${dx}px, ${dy}px)`;
+
+      const isLevel = Math.abs(roll) <= 1.5 && Math.abs(pitch) <= 1.5;
+      bubbleEl.style.background = isLevel ? '#22c55e' : '#f59e0b';
+      bubbleEl.style.boxShadow  = isLevel
+        ? '0 0 14px rgba(34, 197, 94, 0.85)'
+        : '0 0 14px rgba(245, 158, 11, 0.85)';
+    }
+
+    function handleNotifications(event) {
+      const decoder = new TextDecoder('utf-8');
+      const raw = decoder.decode(event.target.value).trim();
+      const parts = raw.split(',');
+      if (parts.length >= 3) {
+        const roll  = parseFloat(parts[0]) || 0;
+        const pitch = parseFloat(parts[1]) || 0;
+        const yaw   = parseFloat(parts[2]) || 0;
+        updateUI(roll, pitch, yaw);
+        logEl.textContent = `Trama recibida: ${raw}`;
+      }
+    }
+
+    function onDisconnected() {
+      setStatus('Desconectado', 'err');
+      btnConn.textContent = 'Conectar ESP32';
+      btnConn.classList.remove('connected');
+      btnTare.disabled = true;
+      dataChar = null;
+      cmdChar = null;
+      logEl.textContent = 'Conexión BLE cerrada.';
+    }
+
+    async function connectBLE() {
+      if (!navigator.bluetooth) {
+        setStatus('Navegador sin soporte Web Bluetooth', 'err');
+        logEl.textContent = 'Usa Google Chrome en Android o PC.';
+        return;
+      }
+
+      try {
+        setStatus('Buscando ESP32...');
+        bleDevice = await navigator.bluetooth.requestDevice({
+          filters: [{ name: 'ESP32' }],
+          optionalServices: [SERVICE_UUID]
+        });
+
+        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+        setStatus('Conectando GATT...');
+        const server  = await bleDevice.gatt.connect();
+        const service = await server.getPrimaryService(SERVICE_UUID);
+
+        dataChar = await service.getCharacteristic(DATA_CHAR_UUID);
+        cmdChar  = await service.getCharacteristic(COMMAND_CHAR_UUID);
+
+        await dataChar.startNotifications();
+        dataChar.addEventListener('characteristicvaluechanged', handleNotifications);
+
+        setStatus('Conectado a ESP32', 'ok');
+        btnConn.textContent = 'Desconectar';
+        btnConn.classList.add('connected');
+        btnTare.disabled = false;
+        logEl.textContent = 'Suscrito a notificaciones de inclinación.';
+      } catch (err) {
+        setStatus('Error / Cancelado', 'err');
+        logEl.textContent = err.message;
+      }
+    }
+
+    btnConn.addEventListener('click', () => {
+      if (bleDevice && bleDevice.gatt.connected) {
+        bleDevice.gatt.disconnect();
+      } else {
+        connectBLE();
+      }
+    });
+
+    btnTare.addEventListener('click', async () => {
+      if (!cmdChar) return;
+      try {
+        const encoder = new TextEncoder();
+        await cmdChar.writeValue(encoder.encode('TARA'));
+        logEl.textContent = 'Comando TARA enviado a ESP32.';
+      } catch (err) {
+        logEl.textContent = 'Error enviando TARA: ' + err.message;
+      }
+    });
+  </script>
+</body>
+</html>
