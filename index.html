@@ -216,7 +216,7 @@
       const maxDeg = 10;
       const maxPx = 85;
       const dx = Math.max(-maxPx, Math.min(maxPx, (roll / maxDeg) * maxPx));
-      const dy = Math.max(-maxPx, Math.min(maxPx, (pitch / maxDeg) * maxPx));
+      const dy = Math.max(-maxPx, Math.min(maxPx, (-pitch / maxDeg) * maxPx));
       bubbleEl.style.transform = `translate(${dx}px, ${dy}px)`;
 
       const isLevel = Math.abs(roll) <= 1.5 && Math.abs(pitch) <= 1.5;
