@@ -263,23 +263,8 @@
           optionalServices: [SERVICE_UUID]
         });
 
-        bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-
-        setStatus('Conectando GATT...');
-        const server  = await bleDevice.gatt.connect();
-        const service = await server.getPrimaryService(SERVICE_UUID);
-
-        dataChar = await service.getCharacteristic(DATA_CHAR_UUID);
-        cmdChar  = await service.getCharacteristic(COMMAND_CHAR_UUID);
-
-        await dataChar.startNotifications();
-        dataChar.addEventListener('characteristicvaluechanged', handleNotifications);
-
-        setStatus('Conectado a ESP32', 'ok');
-        btnConn.textContent = 'Desconectar';
-        btnConn.classList.add('connected');
-        btnTare.disabled = false;
-        logEl.textContent = 'Suscrito a notificaciones de inclinación.';
+        await connectToDevice(bleDevice);
+        
       } catch (err) {
         setStatus('Error / Cancelado', 'err');
         logEl.textContent = err.message;
@@ -304,6 +289,49 @@
         logEl.textContent = 'Error enviando TARA: ' + err.message;
       }
     });
+
+async function connectToDevice(device) {
+  bleDevice = device;
+  bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+  setStatus('Conectando GATT...');
+  const server  = await bleDevice.gatt.connect();
+  const service = await server.getPrimaryService(SERVICE_UUID);
+
+  dataChar = await service.getCharacteristic(DATA_CHAR_UUID);
+  cmdChar  = await service.getCharacteristic(COMMAND_CHAR_UUID);
+
+  await dataChar.startNotifications();
+  dataChar.addEventListener('characteristicvaluechanged', handleNotifications);
+
+  setStatus('Conectado a ESP32', 'ok');
+  btnConn.textContent = 'Desconectar';
+  btnConn.classList.add('connected');
+  btnTare.disabled = false;
+  logEl.textContent = 'Conectado automáticamente a ESP32.';
+}
+
+async function tryAutoConnect() {
+  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) {
+    return;
+  }
+  try {
+    const devices = await navigator.bluetooth.getDevices();
+    const esp = devices.find(d => d.name === 'ESP32');
+    if (!esp) return;
+
+    setStatus('Buscando ESP32 guardada...');
+    // Intenta conectar directamente si ya está anunciándose
+    await connectToDevice(esp);
+  } catch (err) {
+    setStatus('Desconectado');
+    logEl.textContent = 'ESP32 no disponible aún. Pulsa Conectar ESP32.';
+  }
+}
+
+// Lanzar intento automático al cargar la página
+window.addEventListener('load', tryAutoConnect);
+    
   </script>
 </body>
 </html>
