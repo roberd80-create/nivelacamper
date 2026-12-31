@@ -257,8 +257,10 @@
     const camperSide  = document.getElementById('camperSide');
 
     const sections = document.querySelectorAll('.level-section');
-    const frontGauges = Array.from(sections[0].querySelectorAll('.scale-svg'));
-    const sideGauges  = Array.from(sections[1].querySelectorAll('.scale-svg'));
+    const frontLeftGauge  = sections[0].querySelector('.scale-svg[data-side="left"]');
+    const frontRightGauge = sections[0].querySelector('.scale-svg[data-side="right"]');
+    const sideLeftGauge   = sections[1].querySelector('.scale-svg[data-side="left"]');
+    const sideRightGauge  = sections[1].querySelector('.scale-svg[data-side="right"]');
 
     const MAX_SCALE_DEG = 10;
     const Y_ZERO = 64;
@@ -316,20 +318,18 @@
       });
     }
 
-    function updateGaugeSet(gauges, angleDeg) {
+    function updateSingleGauge(svg, angleDeg, isLevel) {
       const clamped = Math.max(-MAX_SCALE_DEG, Math.min(MAX_SCALE_DEG, angleDeg));
       const y = Y_ZERO - (clamped / MAX_SCALE_DEG) * Y_SPAN;
-      const color = Math.abs(angleDeg) <= 1.5 ? '#22c55e' : '#f59e0b';
+      const color = isLevel ? '#22c55e' : '#f59e0b';
+      const isLeft = svg.dataset.side === 'left';
+      const needle = svg.querySelector('.needle');
 
-      gauges.forEach(svg => {
-        const isLeft = svg.dataset.side === 'left';
-        const needle = svg.querySelector('.needle');
-        needle.setAttribute('x1', isLeft ? 16 : 1);
-        needle.setAttribute('x2', isLeft ? 43 : 28);
-        needle.setAttribute('y1', y.toFixed(1));
-        needle.setAttribute('y2', y.toFixed(1));
-        needle.setAttribute('stroke', color);
-      });
+      needle.setAttribute('x1', isLeft ? 16 : 1);
+      needle.setAttribute('x2', isLeft ? 43 : 28);
+      needle.setAttribute('y1', y.toFixed(1));
+      needle.setAttribute('y2', y.toFixed(1));
+      needle.setAttribute('stroke', color);
     }
 
     function setStatus(text, type = '') {
@@ -347,8 +347,16 @@
       camperFront.style.transform = `rotate(${visualPitch}deg)`;
       camperSide.style.transform  = `rotate(${visualRoll}deg)`;
 
-      updateGaugeSet(frontGauges, -pitch);
-      updateGaugeSet(sideGauges, -roll);
+      const pitchLevel = Math.abs(pitch) <= 1.5;
+      const rollLevel  = Math.abs(roll) <= 1.5;
+
+      // Frontal: izquierda baja (-pitch), derecha sube (+pitch) cuando sube el morro
+      updateSingleGauge(frontLeftGauge,  -pitch, pitchLevel);
+      updateSingleGauge(frontRightGauge,  pitch, pitchLevel);
+
+      // Lateral: izquierda sube (-roll), derecha baja (+roll) cuando cae a la derecha
+      updateSingleGauge(sideLeftGauge,  -roll, rollLevel);
+      updateSingleGauge(sideRightGauge,  roll, rollLevel);
     }
 
     function handleNotifications(event) {
