@@ -342,13 +342,13 @@
       valPitch.textContent = `${pitch.toFixed(2)}°`;
 
       const visualPitch = Math.max(-22, Math.min(22, -pitch));
-      const visualRoll  = Math.max(-22, Math.min(22, roll));
+      const visualRoll  = Math.max(-22, Math.min(22, -roll));
 
       camperFront.style.transform = `rotate(${visualPitch}deg)`;
       camperSide.style.transform  = `rotate(${visualRoll}deg)`;
 
       updateGaugeSet(frontGauges, -pitch);
-      updateGaugeSet(sideGauges, roll);
+      updateGaugeSet(sideGauges, -roll);
     }
 
     function handleNotifications(event) {
