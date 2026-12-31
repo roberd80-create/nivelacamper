@@ -9,20 +9,22 @@
   <link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 128 128'%3E%3Crect width='128' height='128' rx='28' fill='%230b0f17'/%3E%3Ccircle cx='64' cy='64' r='44' fill='%23131a26' stroke='%2338bdf8' stroke-width='4'/%3E%3Cpath d='M26 74 L26 48 Q26 42 33 42 L74 42 Q79 42 82 47 L96 60 Q100 63 100 68 L100 74 Z' fill='%23f8fafc'/%3E%3Cpath d='M27 65 L99 65' stroke='%23f59e0b' stroke-width='4'/%3E%3Ccircle cx='42' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='85' cy='75' r='10' fill='%231e293b' stroke='%230b0f17' stroke-width='3'/%3E%3Ccircle cx='64' cy='25' r='6' fill='%2322c55e'/%3E%3C/svg%3E" />
   <style>
     :root {
-      --bg: #0f172a;
-      --card: #1e293b;
+      --bg: #070b14;
+      --card: #162032;
+      --card-inner: #0f1726;
       --text: #f8fafc;
       --muted: #94a3b8;
       --ok: #22c55e;
       --warn: #f59e0b;
       --err: #ef4444;
       --accent: #38bdf8;
+      --line: #334155;
     }
     * { box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
     body {
       margin: 0;
       min-height: 100vh;
-      background: var(--bg);
+      background: radial-gradient(circle at top, #101b2e 0%, var(--bg) 70%);
       color: var(--text);
       display: flex;
       justify-content: center;
@@ -33,18 +35,20 @@
       width: 100%;
       max-width: 420px;
       background: var(--card);
-      border-radius: 20px;
-      padding: 22px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+      border-radius: 24px;
+      padding: 24px 20px;
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      box-shadow: 0 24px 50px rgba(0, 0, 0, 0.55);
     }
     h1 {
-      margin: 0 0 6px;
-      font-size: 1.45rem;
+      margin: 0 0 4px;
+      font-size: 1.6rem;
       text-align: center;
+      letter-spacing: -0.02em;
     }
     .status {
       text-align: center;
-      font-size: 0.92rem;
+      font-size: 0.95rem;
       color: var(--muted);
       margin-bottom: 18px;
       font-weight: 600;
@@ -52,64 +56,69 @@
     .status.ok { color: var(--ok); }
     .status.err { color: var(--err); }
 
-    .level-box {
-      position: relative;
-      width: 220px;
-      height: 220px;
-      margin: 0 auto 20px;
-      border-radius: 50%;
-      background: radial-gradient(circle, #0b1220 0%, #162033 100%);
-      border: 3px solid #334155;
+    .level-section {
+      margin-bottom: 16px;
+    }
+    .level-title {
+      text-align: center;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #e2e8f0;
+      margin-bottom: 8px;
+    }
+    .gauge-row {
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      gap: 6px;
+      height: 132px;
+    }
+    .scale-svg {
+      width: 44px;
+      height: 128px;
+      overflow: visible;
+    }
+    .camper-stage {
       display: flex;
       justify-content: center;
       align-items: center;
+      height: 128px;
+      position: relative;
     }
-    .ring-inner {
-      width: 72px;
-      height: 72px;
-      border-radius: 50%;
-      border: 2px dashed rgba(56, 189, 248, 0.5);
-    }
-    .cross-h, .cross-v {
-      position: absolute;
-      background: rgba(148, 163, 184, 0.25);
-    }
-    .cross-h { width: 100%; height: 1px; }
-    .cross-v { height: 100%; width: 1px; }
-    .bubble {
-      position: absolute;
-      width: 30px;
-      height: 30px;
-      border-radius: 50%;
-      background: var(--ok);
-      box-shadow: 0 0 14px rgba(34, 197, 94, 0.8);
-      transform: translate(0px, 0px);
-      transition: transform 0.08s linear, background 0.2s;
+    .camper-svg {
+      width: 100%;
+      max-width: 240px;
+      height: 112px;
+      transform-box: fill-box;
+      transform-origin: center;
+      transition: transform 0.08s linear;
+      filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.45));
     }
 
     .grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 10px;
-      margin-bottom: 18px;
+      margin: 18px 0;
     }
     .metric {
-      background: #0f172a;
-      border-radius: 12px;
-      padding: 12px 8px;
+      background: var(--card-inner);
+      border-radius: 14px;
+      padding: 12px 6px;
       text-align: center;
-      border: 1px solid #334155;
+      border: 1px solid var(--line);
     }
     .metric span {
       display: block;
-      font-size: 0.75rem;
+      font-size: 0.68rem;
       color: var(--muted);
-      margin-bottom: 4px;
+      margin-bottom: 6px;
       text-transform: uppercase;
       letter-spacing: 0.04em;
+      line-height: 1.25;
     }
     .metric strong {
-      font-size: 1.25rem;
+      font-size: 1.22rem;
       font-variant-numeric: tabular-nums;
     }
 
@@ -122,7 +131,7 @@
       border: none;
       border-radius: 12px;
       padding: 14px 12px;
-      font-size: 1rem;
+      font-size: 0.98rem;
       font-weight: 700;
       cursor: pointer;
       transition: opacity 0.15s, transform 0.05s;
@@ -138,12 +147,12 @@
       color: #fff;
     }
     #btnTare {
-      background: var(--warn);
-      color: #451a03;
+      background: #a17d24;
+      color: #fef3c7;
     }
     .log {
       margin-top: 14px;
-      font-size: 0.78rem;
+      font-size: 0.8rem;
       color: var(--muted);
       text-align: center;
       word-break: break-word;
@@ -155,24 +164,95 @@
     <h1>Nivela Camper</h1>
     <div id="status" class="status">Desconectado</div>
 
-    <div class="level-box">
-      <div class="cross-h"></div>
-      <div class="cross-v"></div>
-      <div class="ring-inner"></div>
-      <div id="bubble" class="bubble"></div>
-    </div>
+    <!-- Nivel Frontal (vista lateral) -->
+    <section class="level-section">
+      <div class="level-title">Nivel Frontal</div>
+      <div class="gauge-row">
+        <svg class="scale-svg" viewBox="0 0 44 128" data-side="left">
+          <g class="ticks"></g>
+          <line class="needle" x1="16" y1="64" x2="43" y2="64" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+
+        <div class="camper-stage">
+          <svg id="camperFront" class="camper-svg" viewBox="0 0 260 120">
+            <!-- Sombra base -->
+            <ellipse cx="130" cy="108" rx="108" ry="5" fill="rgba(0,0,0,0.35)" />
+            <!-- Carrocería autocaravana perfil -->
+            <path d="M24 92 L24 44 Q24 34 36 34 L148 34 Q162 34 172 44 L214 60 Q232 66 236 80 L236 92 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Capuchina / techo -->
+            <path d="M36 34 L152 34 Q164 34 170 43 L34 43 Z" fill="#e2e8f0" />
+            <!-- Franja decorativa -->
+            <path d="M26 76 Q110 68 234 79 L234 85 Q110 75 26 82 Z" fill="#64748b" opacity="0.55" />
+            <!-- Ventanas -->
+            <rect x="38" y="47" width="38" height="20" rx="4" fill="#1e293b" />
+            <rect x="86" y="47" width="44" height="20" rx="4" fill="#1e293b" />
+            <path d="M140 47 L166 47 L184 66 L140 66 Z" fill="#1e293b" />
+            <!-- Puerta -->
+            <rect x="82" y="45" width="52" height="46" rx="3" fill="none" stroke="#94a3b8" stroke-width="1.5" />
+            <!-- Faro -->
+            <rect x="225" y="77" width="9" height="8" rx="2" fill="#fde68a" />
+            <!-- Ruedas -->
+            <circle cx="68" cy="94" r="16" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+            <circle cx="68" cy="94" r="8" fill="#94a3b8" />
+            <circle cx="196" cy="94" r="16" fill="#0f172a" stroke="#475569" stroke-width="2.5" />
+            <circle cx="196" cy="94" r="8" fill="#94a3b8" />
+          </svg>
+        </div>
+
+        <svg class="scale-svg" viewBox="0 0 44 128" data-side="right">
+          <g class="ticks"></g>
+          <line class="needle" x1="1" y1="64" x2="28" y2="64" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+      </div>
+    </section>
+
+    <!-- Nivel Lateral (vista trasera) -->
+    <section class="level-section">
+      <div class="level-title">Nivel Lateral</div>
+      <div class="gauge-row">
+        <svg class="scale-svg" viewBox="0 0 44 128" data-side="left">
+          <g class="ticks"></g>
+          <line class="needle" x1="16" y1="64" x2="43" y2="64" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+
+        <div class="camper-stage">
+          <svg id="camperSide" class="camper-svg" viewBox="0 0 180 120">
+            <!-- Sombra base -->
+            <ellipse cx="90" cy="109" rx="54" ry="4.5" fill="rgba(0,0,0,0.35)" />
+            <!-- Espejos -->
+            <rect x="28" y="68" width="12" height="16" rx="3" fill="#334155" />
+            <rect x="140" y="68" width="12" height="16" rx="3" fill="#334155" />
+            <!-- Carrocería trasera -->
+            <path d="M48 22 Q90 14 132 22 L136 98 Q90 103 44 98 Z" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="2" />
+            <!-- Luna trasera -->
+            <rect x="62" y="34" width="56" height="32" rx="6" fill="#1e293b" />
+            <!-- Pilotos -->
+            <rect x="49" y="74" width="10" height="18" rx="2" fill="#dc2626" />
+            <rect x="121" y="74" width="10" height="18" rx="2" fill="#dc2626" />
+            <!-- Ruedas traseras -->
+            <rect x="52" y="94" width="18" height="14" rx="4" fill="#0f172a" />
+            <rect x="110" y="94" width="18" height="14" rx="4" fill="#0f172a" />
+          </svg>
+        </div>
+
+        <svg class="scale-svg" viewBox="0 0 44 128" data-side="right">
+          <g class="ticks"></g>
+          <line class="needle" x1="1" y1="64" x2="28" y2="64" stroke="#22c55e" stroke-width="3.5" stroke-linecap="round" />
+        </svg>
+      </div>
+    </section>
 
     <div class="grid">
       <div class="metric">
-        <span>Lateral (Roll)</span>
+        <span>Lateral<br>(Roll)</span>
         <strong id="valRoll">0.00°</strong>
       </div>
       <div class="metric">
-        <span>Frontal (Pitch)</span>
+        <span>Frontal<br>(Pitch)</span>
         <strong id="valPitch">0.00°</strong>
       </div>
       <div class="metric">
-        <span>Rumbo (Yaw)</span>
+        <span>Rumbo<br>(Yaw)</span>
         <strong id="valYaw">0.00°</strong>
       </div>
     </div>
@@ -194,14 +274,91 @@
     let dataChar = null;
     let cmdChar = null;
 
-    const statusEl  = document.getElementById('status');
-    const logEl     = document.getElementById('log');
-    const btnConn   = document.getElementById('btnConnect');
-    const btnTare   = document.getElementById('btnTare');
-    const valRoll   = document.getElementById('valRoll');
-    const valPitch  = document.getElementById('valPitch');
-    const valYaw    = document.getElementById('valYaw');
-    const bubbleEl  = document.getElementById('bubble');
+    const statusEl    = document.getElementById('status');
+    const logEl       = document.getElementById('log');
+    const btnConn     = document.getElementById('btnConnect');
+    const btnTare     = document.getElementById('btnTare');
+    const valRoll     = document.getElementById('valRoll');
+    const valPitch    = document.getElementById('valPitch');
+    const valYaw      = document.getElementById('valYaw');
+    const camperFront = document.getElementById('camperFront');
+    const camperSide  = document.getElementById('camperSide');
+
+    const sections = document.querySelectorAll('.level-section');
+    const frontGauges = Array.from(sections[0].querySelectorAll('.scale-svg'));
+    const sideGauges  = Array.from(sections[1].querySelectorAll('.scale-svg'));
+
+    const MAX_SCALE_DEG = 10;
+    const Y_ZERO = 64;
+    const Y_SPAN = 48; // +10° en y=16, -10° en y=112
+
+    function buildScales() {
+      const ns = 'http://www.w3.org/2000/svg';
+      const labels = [
+        { deg: 10, text: '+10°' },
+        { deg: 5,  text: '+5°' },
+        { deg: 0,  text: '0°' },
+        { deg: -5, text: '-5°' },
+        { deg: -10, text: '-10°' }
+      ];
+
+      document.querySelectorAll('.scale-svg').forEach(svg => {
+        const isLeft = svg.dataset.side === 'left';
+        const ticksGroup = svg.querySelector('.ticks');
+        const axisX = isLeft ? 36 : 8;
+
+        const axis = document.createElementNS(ns, 'line');
+        axis.setAttribute('x1', axisX);
+        axis.setAttribute('y1', Y_ZERO - Y_SPAN);
+        axis.setAttribute('x2', axisX);
+        axis.setAttribute('y2', Y_ZERO + Y_SPAN);
+        axis.setAttribute('stroke', '#94a3b8');
+        axis.setAttribute('stroke-width', '1.4');
+        ticksGroup.appendChild(axis);
+
+        for (let d = -10; d <= 10; d++) {
+          const y = Y_ZERO - (d / MAX_SCALE_DEG) * Y_SPAN;
+          const isMajor = d % 5 === 0;
+          const len = isMajor ? 8 : 4;
+          const tick = document.createElementNS(ns, 'line');
+          tick.setAttribute('x1', isLeft ? axisX - len : axisX);
+          tick.setAttribute('y1', y.toFixed(1));
+          tick.setAttribute('x2', isLeft ? axisX : axisX + len);
+          tick.setAttribute('y2', y.toFixed(1));
+          tick.setAttribute('stroke', d === 0 ? '#cbd5e1' : '#64748b');
+          tick.setAttribute('stroke-width', isMajor ? '1.5' : '1');
+          ticksGroup.appendChild(tick);
+        }
+
+        labels.forEach(({ deg, text }) => {
+          const y = Y_ZERO - (deg / MAX_SCALE_DEG) * Y_SPAN;
+          const lbl = document.createElementNS(ns, 'text');
+          lbl.setAttribute('x', isLeft ? 22 : 22);
+          lbl.setAttribute('y', (y + 3.5).toFixed(1));
+          lbl.setAttribute('fill', '#cbd5e1');
+          lbl.setAttribute('font-size', '9.5');
+          lbl.setAttribute('text-anchor', isLeft ? 'end' : 'start');
+          lbl.textContent = text;
+          ticksGroup.appendChild(lbl);
+        });
+      });
+    }
+
+    function updateGaugeSet(gauges, angleDeg) {
+      const clamped = Math.max(-MAX_SCALE_DEG, Math.min(MAX_SCALE_DEG, angleDeg));
+      const y = Y_ZERO - (clamped / MAX_SCALE_DEG) * Y_SPAN;
+      const color = Math.abs(angleDeg) <= 1.5 ? '#22c55e' : '#f59e0b';
+
+      gauges.forEach(svg => {
+        const isLeft = svg.dataset.side === 'left';
+        const needle = svg.querySelector('.needle');
+        needle.setAttribute('x1', isLeft ? 16 : 1);
+        needle.setAttribute('x2', isLeft ? 43 : 28);
+        needle.setAttribute('y1', y.toFixed(1));
+        needle.setAttribute('y2', y.toFixed(1));
+        needle.setAttribute('stroke', color);
+      });
+    }
 
     function setStatus(text, type = '') {
       statusEl.textContent = text;
@@ -213,17 +370,15 @@
       valPitch.textContent = `${pitch.toFixed(2)}°`;
       valYaw.textContent   = `${yaw.toFixed(2)}°`;
 
-      const maxDeg = 10;
-      const maxPx = 85;
-      const dx = Math.max(-maxPx, Math.min(maxPx, (roll / maxDeg) * maxPx));
-      const dy = Math.max(-maxPx, Math.min(maxPx, (-pitch / maxDeg) * maxPx));
-      bubbleEl.style.transform = `translate(${dx}px, ${dy}px)`;
+      // Misma convención que tenías en la burbuja: pitch invertido en el eje visual
+      const visualPitch = Math.max(-22, Math.min(22, -pitch));
+      const visualRoll  = Math.max(-22, Math.min(22, roll));
 
-      const isLevel = Math.abs(roll) <= 1.5 && Math.abs(pitch) <= 1.5;
-      bubbleEl.style.background = isLevel ? '#22c55e' : '#f59e0b';
-      bubbleEl.style.boxShadow  = isLevel
-        ? '0 0 14px rgba(34, 197, 94, 0.85)'
-        : '0 0 14px rgba(245, 158, 11, 0.85)';
+      camperFront.style.transform = `rotate(${visualPitch}deg)`;
+      camperSide.style.transform  = `rotate(${visualRoll}deg)`;
+
+      updateGaugeSet(frontGauges, -pitch);
+      updateGaugeSet(sideGauges, roll);
     }
 
     function handleNotifications(event) {
@@ -249,6 +404,27 @@
       logEl.textContent = 'Conexión BLE cerrada.';
     }
 
+    async function connectToDevice(device) {
+      bleDevice = device;
+      bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
+
+      setStatus('Conectando GATT...');
+      const server  = await bleDevice.gatt.connect();
+      const service = await server.getPrimaryService(SERVICE_UUID);
+
+      dataChar = await service.getCharacteristic(DATA_CHAR_UUID);
+      cmdChar  = await service.getCharacteristic(COMMAND_CHAR_UUID);
+
+      await dataChar.startNotifications();
+      dataChar.addEventListener('characteristicvaluechanged', handleNotifications);
+
+      setStatus('Conectado a ESP32', 'ok');
+      btnConn.textContent = 'Desconectar';
+      btnConn.classList.add('connected');
+      btnTare.disabled = false;
+      logEl.textContent = 'Suscrito a notificaciones de inclinación.';
+    }
+
     async function connectBLE() {
       if (!navigator.bluetooth) {
         setStatus('Navegador sin soporte Web Bluetooth', 'err');
@@ -258,16 +434,32 @@
 
       try {
         setStatus('Buscando ESP32...');
-        bleDevice = await navigator.bluetooth.requestDevice({
+        const device = await navigator.bluetooth.requestDevice({
           filters: [{ name: 'ESP32' }],
           optionalServices: [SERVICE_UUID]
         });
 
-        await connectToDevice(bleDevice);
-        
+        await connectToDevice(device);
       } catch (err) {
         setStatus('Error / Cancelado', 'err');
         logEl.textContent = err.message;
+      }
+    }
+
+    async function tryAutoConnect() {
+      if (!navigator.bluetooth || !navigator.bluetooth.getDevices) {
+        return;
+      }
+      try {
+        const devices = await navigator.bluetooth.getDevices();
+        const esp = devices.find(d => d.name === 'ESP32');
+        if (!esp) return;
+
+        setStatus('Buscando ESP32 guardada...');
+        await connectToDevice(esp);
+      } catch (err) {
+        setStatus('Desconectado');
+        logEl.textContent = 'ESP32 no disponible aún. Pulsa Conectar ESP32.';
       }
     }
 
@@ -290,48 +482,8 @@
       }
     });
 
-async function connectToDevice(device) {
-  bleDevice = device;
-  bleDevice.addEventListener('gattserverdisconnected', onDisconnected);
-
-  setStatus('Conectando GATT...');
-  const server  = await bleDevice.gatt.connect();
-  const service = await server.getPrimaryService(SERVICE_UUID);
-
-  dataChar = await service.getCharacteristic(DATA_CHAR_UUID);
-  cmdChar  = await service.getCharacteristic(COMMAND_CHAR_UUID);
-
-  await dataChar.startNotifications();
-  dataChar.addEventListener('characteristicvaluechanged', handleNotifications);
-
-  setStatus('Conectado a ESP32', 'ok');
-  btnConn.textContent = 'Desconectar';
-  btnConn.classList.add('connected');
-  btnTare.disabled = false;
-  logEl.textContent = 'Conectado automáticamente a ESP32.';
-}
-
-async function tryAutoConnect() {
-  if (!navigator.bluetooth || !navigator.bluetooth.getDevices) {
-    return;
-  }
-  try {
-    const devices = await navigator.bluetooth.getDevices();
-    const esp = devices.find(d => d.name === 'ESP32');
-    if (!esp) return;
-
-    setStatus('Buscando ESP32 guardada...');
-    // Intenta conectar directamente si ya está anunciándose
-    await connectToDevice(esp);
-  } catch (err) {
-    setStatus('Desconectado');
-    logEl.textContent = 'ESP32 no disponible aún. Pulsa Conectar ESP32.';
-  }
-}
-
-// Lanzar intento automático al cargar la página
-window.addEventListener('load', tryAutoConnect);
-    
+    buildScales();
+    window.addEventListener('load', tryAutoConnect);
   </script>
 </body>
 </html>
